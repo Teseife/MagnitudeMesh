@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: read
+  # Lets the keepalive step re-enable this workflow through the API.
+  actions: write
 
 jobs:
   ingest:
@@ -34,3 +36,13 @@ jobs:
         PYTHONPATH: .
       run: |
         python ingestor/main.py
+
+    # GitHub disables scheduled workflows after 60 days without repository activity.
+    # Re-enabling an already enabled workflow resets that clock, so the hourly sync
+    # (and the Supabase activity it creates) doesn't silently stop again.
+    - name: Keep the schedule alive
+      if: always()
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh api --method PUT "repos/${{ github.repository }}/actions/workflows/ingest_cron.yaml/enable"

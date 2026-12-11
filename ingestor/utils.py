@@ -43,6 +43,7 @@ def fetch_usgs_data(start_time: datetime, end_time: datetime):
         "format": "geojson",
         "starttime": start_time.isoformat(),
         "endtime": end_time.isoformat(),
+        "minmagnitude": 2.5,  # Match the backfill; the globe only shows M2.5+
         "limit": 20000,  # USGS limit
         "orderby": "time-asc" # Ensure strict ordering for pagination if needed (though time splitting is preferred)
     }
